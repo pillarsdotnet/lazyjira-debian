@@ -1,0 +1,66 @@
+#!/usr/bin/make -f
+#
+# A binary repack of upstream's Go release binary.
+#
+# WHY NOT MIRROR UPSTREAM'S OWN .deb - see the long note in debian/control. In
+# short: it contains the binary and nothing else, with no copyright file, which
+# Debian policy 12.5 requires of every package.
+#
+# THE SELF-TEST CANNOT DO MUCH, AND THAT IS NOT LAZINESS. lazyjira is an
+# interactive terminal application, and anything other than --help or --version
+# starts it: running it with an unrecognised argument opens the first-run setup
+# wizard and waits for input, which in a package build is not a failure but a
+# HANG. So the test checks the two non-interactive entry points and stops
+# there. A build that hangs is worse than one that fails, and a test that can
+# hang is worse than a thin one.
+
+include /usr/share/dpkg/pkg-info.mk
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	sha256sum --check --strict debian/upstream/binary-sha256
+	mkdir -p debian/staged
+	# Staged under its real name: help2man takes both the page's .TH header
+	# and the program name from the path it is given.
+	install -m 0755 lazyjira debian/staged/lazyjira
+	# The generator detects that this program writes its --help to stderr,
+	# as Go's "flag" package does; see the note in it.
+	./debian/make-manpage.sh ./debian/staged/lazyjira \
+	    "$(DEB_VERSION_UPSTREAM)" debian/staged/lazyjira.1 \
+	    "terminal UI for Jira"
+
+override_dh_auto_install:
+	install -D -m 0755 debian/staged/lazyjira \
+	    debian/lazyjira/usr/bin/lazyjira
+	install -D -m 0644 debian/staged/lazyjira.1 \
+	    debian/lazyjira/usr/share/man/man1/lazyjira.1
+
+# CHANGELOG.md is upstream's changelog, so it is installed AS one rather than
+# as an ordinary doc. dh_installchangelogs renames it to changelog.gz, which is
+# where dpkg, apt-listchanges and anyone reading /usr/share/doc expect to find
+# it; shipping it under its own name earns lintian's
+# wrong-name-for-upstream-changelog and, more to the point, puts it somewhere
+# nothing looks.
+override_dh_installchangelogs:
+	dh_installchangelogs CHANGELOG.md
+
+override_dh_auto_test:
+	./debian/staged/lazyjira --version
+	# --help goes to stderr here, so it is redirected rather than captured;
+	# the point is only that it runs and says something.
+	test -n "$$(./debian/staged/lazyjira --help 2>&1)" \
+	    || { echo "lazyjira printed no help" >&2; exit 1; }
+
+override_dh_auto_clean:
+	dh_auto_clean
+	$(RM) -r debian/staged
+
+# No completions are shipped, deliberately: this program has none to generate.
+# "lazyjira completion bash" does not print a completion script - it treats
+# "completion" as an unrecognised argument and LAUNCHES THE SETUP WIZARD, which
+# is exactly the hang the test above avoids. Shipping a hand-written completion
+# for a flag-based binary with no subcommands would be inventing an interface.

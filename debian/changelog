@@ -1,0 +1,9 @@
+lazyjira (2.19.2-1) unstable; urgency=medium
+
+  * Independent packaging of the upstream release binary.
+  * Built from the tarball rather than mirroring upstream's own .deb, which
+    ships the binary alone with no copyright file at all.
+  * Verify the tarball and the binary against upstream's published checksums.
+  * Ship a generated manual page and upstream's README and CHANGELOG.
+
+ -- Robert August Vincent II <pillarsdotnet@gmail.com>  Thu, 26 Nov 2026 21:40:00 -0500

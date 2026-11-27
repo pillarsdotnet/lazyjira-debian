@@ -1,0 +1,6 @@
+# Statically linked ON PURPOSE: it is what upstream publishes for a Go program,
+# and it is why this package declares no library dependencies.
+lazyjira: statically-linked-binary [usr/bin/lazyjira]
+
+# Not going to Debian, so there is no ITP bug for a first upload to close.
+lazyjira: initial-upload-closes-no-bugs

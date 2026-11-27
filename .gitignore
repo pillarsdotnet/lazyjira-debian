@@ -1,0 +1,15 @@
+# Upstream payload, fetched and verified by debian/orig-source.sh rather than
+# committed.
+/lazyjira
+/LICENSE
+/README.md
+/CHANGELOG.md
+
+# debhelper build products
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/staged/
+/debian/lazyjira/
+/debian/*.substvars
+/debian/*.debhelper.log

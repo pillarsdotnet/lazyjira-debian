@@ -1,0 +1,47 @@
+Source: lazyjira
+Section: utils
+Priority: optional
+Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ help2man,
+Standards-Version: 4.7.0
+Homepage: https://github.com/textfuel/lazyjira
+Rules-Requires-Root: no
+Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/lazyjira-debian.git
+Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/lazyjira-debian
+
+# PACKAGED RATHER THAN MIRRORED, THOUGH UPSTREAM PUBLISHES ITS OWN .deb - the
+# opposite of the headscale decision in this estate, and for a reason worth
+# recording, because "upstream ships a .deb" is not on its own a good enough
+# test.
+#
+# headscale's own package is better than anything worth writing by hand: it
+# creates its state directory, marks its config as a conffile and has a
+# postrm. lazyjira's contains ONE FILE, /usr/bin/lazyjira, and in particular
+# has NO /usr/share/doc/lazyjira/copyright - which Debian policy 12.5 requires
+# of every package without exception. Its Maintainer field is a URL where an
+# address belongs, which is malformed enough to make lintian's email parser
+# throw.
+#
+# So the test is not whether upstream ships a package but whether that package
+# is one worth installing. This one is not, so this builds from the tarball
+# beside it, which carries the licence the .deb omits.
+Package: lazyjira
+Architecture: amd64
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+Description: terminal UI for Jira
+ lazyjira is a terminal interface to Jira, for reading and working through
+ issues without a browser: browsing projects and boards, filtering with JQL,
+ reading and editing descriptions and comments, moving issues through a
+ workflow, and logging work.
+ .
+ It is one static binary with no Jira plugin or server component, and it reads
+ its credentials from a configuration file it will offer to create on first
+ run.
+ .
+ This package repackages the upstream release binary, verified at build time
+ against the checksum upstream publishes beside it. It adds the manual page and
+ the copyright file that upstream's own .deb does not carry.

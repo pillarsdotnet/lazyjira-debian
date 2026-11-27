@@ -1,0 +1,7 @@
+version=4
+# NOTIFICATION, and fetching too, but NOT verification - see
+# debian/orig-source.sh. Note this watches the TARBALL deliberately, not the
+# .deb upstream also publishes; that package has no copyright file.
+opts="filenamemangle=s%.*/v?([\d.]+)/lazyjira_linux_amd64\.tar\.gz%lazyjira-$1.tar.gz%" \
+  https://github.com/textfuel/lazyjira/releases \
+  (?:.*?/)?v?([\d.]+)/lazyjira_linux_amd64\.tar\.gz debian uupdate
