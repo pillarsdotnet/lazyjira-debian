@@ -16,17 +16,33 @@
 
 include /usr/share/dpkg/pkg-info.mk
 
+# Built from upstream's source with Go's own toolchain, entirely offline: the
+# source, every dependency (vendor/) and the toolchain (go/) arrive as the orig
+# tarball and its components, fetched and verified against Go's checksum
+# database by debian/orig-source.sh, which also says why this is no longer a
+# repack of upstream's binary. Never the host's Go, and nothing fetched.
+export GOROOT := $(CURDIR)/go
+export PATH := $(GOROOT)/bin:$(PATH)
+export GOTOOLCHAIN := local
+export GOPROXY := off
+export GOFLAGS := -mod=vendor -trimpath -buildvcs=false
+export CGO_ENABLED := 0
+export GOCACHE := $(CURDIR)/debian/gocache
+export GOPATH := $(CURDIR)/debian/gopath
+
 %:
 	dh $@
 
 override_dh_auto_configure:
 
 override_dh_auto_build:
-	sha256sum --check --strict debian/upstream/binary-sha256
+	go version
 	mkdir -p debian/staged
 	# Staged under its real name: help2man takes both the page's .TH header
-	# and the program name from the path it is given.
-	install -m 0755 lazyjira debian/staged/lazyjira
+	# and the program name from the path it is given. The version is set the
+	# way upstream's release build sets it.
+	go build -ldflags='-s -w -X main.version=$(DEB_VERSION_UPSTREAM)' \
+	    -o debian/staged/lazyjira ./cmd/lazyjira
 	# The generator detects that this program writes its --help to stderr,
 	# as Go's "flag" package does; see the note in it.
 	./debian/make-manpage.sh ./debian/staged/lazyjira \
@@ -54,10 +70,18 @@ override_dh_auto_test:
 	# the point is only that it runs and says something.
 	test -n "$$(./debian/staged/lazyjira --help 2>&1)" \
 	    || { echo "lazyjira printed no help" >&2; exit 1; }
+	# Upstream's own tests, against the vendored dependencies.
+	go test ./...
 
+# Not dh_auto_clean: it would run upstream's Makefile, whose clean target is
+# for a development tree and not this one.
 override_dh_auto_clean:
-	dh_auto_clean
-	$(RM) -r debian/staged
+	$(RM) -r debian/staged debian/gocache debian/gopath
+
+# Built with -s -w, so there is nothing left to strip or compress.
+override_dh_strip:
+
+override_dh_dwz:
 
 # No completions are shipped, deliberately: this program has none to generate.
 # "lazyjira completion bash" does not print a completion script - it treats

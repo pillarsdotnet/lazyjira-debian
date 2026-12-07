@@ -1,3 +1,18 @@
+lazyjira (2.19.2-2) unstable; urgency=medium
+
+  * Build from upstream's source instead of repackaging upstream's binary,
+    which carried 52 published vulnerabilities: 41 in its Go 1.25.8
+    standard library, nine in golang.org/x/net 0.55.0 and two in
+    golang.org/x/text 0.38.0.
+  * Raise x/net to 0.62.0, which brings x/text 0.43.0
+    (debian/patches/raise-x-net.patch).
+  * Build with Go 1.27.4, Go's own release, since neither Ubuntu series
+    carries a Go that fixes the standard library findings. Source,
+    dependencies and toolchain are fetched through Go's checksum database.
+  * Run upstream's test suite at build time.
+
+ -- Robert August Vincent II <pillarsdotnet@gmail.com>  Mon, 07 Dec 2026 17:09:42 -0500
+
 lazyjira (2.19.2-1) unstable; urgency=medium
 
   * Independent packaging of the upstream release binary.

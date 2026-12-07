@@ -4,6 +4,10 @@ Priority: optional
 Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
+# For debian/orig-source.sh, which fetches the source, the dependencies and
+# the Go release the build uses through Go's checksum database. The build
+# itself uses that release, from the go/ component, not this one.
+ golang-go,
  help2man,
 Standards-Version: 4.7.0
 Homepage: https://github.com/textfuel/lazyjira
@@ -25,8 +29,8 @@ Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/lazyjira-debian
 # throw.
 #
 # So the test is not whether upstream ships a package but whether that package
-# is one worth installing. This one is not, so this builds from the tarball
-# beside it, which carries the licence the .deb omits.
+# is one worth installing. This one is not, so this package is built here,
+# with the licence the .deb omits.
 Package: lazyjira
 Architecture: amd64
 Multi-Arch: foreign
@@ -42,6 +46,7 @@ Description: terminal UI for Jira
  its credentials from a configuration file it will offer to create on first
  run.
  .
- This package repackages the upstream release binary, verified at build time
- against the checksum upstream publishes beside it. It adds the manual page and
- the copyright file that upstream's own .deb does not carry.
+ This package is built from upstream's source with current Go and current
+ golang.org/x dependencies, so it carries none of the published vulnerabilities
+ of upstream's release binary. It adds the manual page and the copyright file
+ that upstream's own .deb does not carry.

@@ -3,18 +3,18 @@ Upstream-Name: lazyjira
 Upstream-Contact: https://github.com/textfuel/lazyjira/issues
 Source: https://github.com/textfuel/lazyjira
 Comment:
- This package repackages a prebuilt binary published by upstream rather than
- compiling from source, so the licence below is the one upstream ships in the
- release tarball.
+ This package is built from upstream's source, fetched as a Go module through
+ Go's checksum database together with its dependencies and the Go toolchain
+ that compiles it.
  .
  It is reproduced here because upstream's own .deb does not carry a copyright
  file, which is the main reason this packaging exists rather than a mirror of
  that package.
  .
  The binary is statically linked, as Go binaries are, and therefore carries
- code from lazyjira's dependencies as well. Upstream does not publish a
- combined licence listing for the release artifact; the terms below are the
- project's own.
+ code from lazyjira's dependencies and the Go standard library as well. Their
+ licences are in the vendor/ and go/ components of the source package; the
+ terms below are the project's own.
 
 Files: *
 Copyright: 2026 textfuel
