@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 #
-# A binary repack of upstream's Go release binary.
+# A source build of upstream's Go module.
 #
 # WHY NOT MIRROR UPSTREAM'S OWN .deb - see the long note in debian/control. In
 # short: it contains the binary and nothing else, with no copyright file, which
@@ -16,12 +16,24 @@
 
 include /usr/share/dpkg/pkg-info.mk
 
-# Built from upstream's source with Go's own toolchain, entirely offline: the
-# source, every dependency (vendor/) and the toolchain (go/) arrive as the orig
-# tarball and its components, fetched and verified against Go's checksum
-# database by debian/orig-source.sh, which also says why this is no longer a
-# repack of upstream's binary. Never the host's Go, and nothing fetched.
-export GOROOT := $(CURDIR)/go
+# Built from upstream's source entirely offline: the source and every
+# dependency (vendor/) arrive as the orig tarball and its components, fetched
+# and verified against Go's checksum database by debian/orig-source.sh, which
+# also says why this is no longer a repack of upstream's binary.
+#
+# THE TOOLCHAIN IS AN APT PACKAGE, from this estate's own registry, which
+# roles/sources already references on the fleet and .forgejo/build-check
+# configures inside the build container when debian/control asks for it. It
+# replaces the golang.org/toolchain module this used to fetch for itself - the
+# same module, still verified against sum.golang.org, but now once in the
+# golang-toolchain repository rather than during every build here. See
+# debian/orig-source.sh for what that moves and what it costs.
+# Which Go is read from debian/control, so the version is declared in one
+# place; ":=" because this shells out, and a recursive variable would re-run
+# grep at every reference. Never the host's default Go either: GOTOOLCHAIN
+# below is "local" and GOPROXY is off.
+GO_MM := $(shell grep -oE '\bgolang-1\.[0-9]+' debian/control | head -1 | sed 's/^golang-//')
+export GOROOT := /usr/lib/go-$(GO_MM)
 export PATH := $(GOROOT)/bin:$(PATH)
 export GOTOOLCHAIN := local
 export GOPROXY := off

@@ -4,10 +4,19 @@ Priority: optional
 Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
-# For debian/orig-source.sh, which fetches the source, the dependencies and
-# the Go release the build uses through Go's checksum database. The build
-# itself uses that release, from the go/ component, not this one.
- golang-go,
+# For debian/orig-source.sh, which fetches the source and the dependencies
+# through Go's checksum database, and for the build itself. THIS VERSIONED
+# PACKAGE IS THE TOOLCHAIN, and this is the one place it is chosen: it comes
+# from this estate's own registry, built and published by the golang-toolchain
+# repository, because the archive's newest Go is short of the standard-library
+# fix the scan requires and no external repository carried one that was not.
+#
+# THE NAME IS THE SERIES, NOT THE PATCH RELEASE, which is what makes Go's
+# security cadence survivable: 1.27.4 to 1.27.5 is a republish of that one
+# package and a rebuild here, with no change to this line. debian/rules and
+# debian/orig-source.sh both read the version back out of it, and
+# .forgejo/build-check configures that registry keyed off this very name.
+ golang-1.27,
  help2man,
 Standards-Version: 4.7.0
 Homepage: https://github.com/textfuel/lazyjira
