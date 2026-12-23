@@ -26,7 +26,7 @@ Build-Depends:
 Standards-Version: 4.7.4
 Homepage: https://github.com/textfuel/lazyjira
 Rules-Requires-Root: no
-Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/lazyjira-debian.git
+Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/lazyjira-debian.git
 Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/lazyjira-debian
 
 # PACKAGED RATHER THAN MIRRORED, THOUGH UPSTREAM PUBLISHES ITS OWN .deb - the
